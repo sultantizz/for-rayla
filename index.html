@@ -3,107 +3,253 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Для Райлы</title>
+  <title>Для Райлы · 4.0</title>
   <style>
     :root {
-      --bg: #0b0b12;
-      --card: rgba(20, 18, 30, 0.72);
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #f5f5f7;
-      --muted: #c2c2cf;
-      --accent: #ff4d8d;
-      --accent-2: #ff85b3;
+      --bg: #07060d;
+      --card: rgba(19, 15, 32, 0.84);
+      --border: rgba(255, 255, 255, 0.14);
+      --text: #f8f7fd;
+      --muted: #cbc8dc;
+      --accent: #ff3b82;
+      --accent-2: #ff94be;
+      --gold: #ffd166;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 20% 10%, rgba(255, 77, 141, 0.2), transparent 42%),
-        radial-gradient(circle at 80% 80%, rgba(124, 58, 237, 0.18), transparent 48%),
+        radial-gradient(circle at 12% 10%, rgba(255, 59, 130, 0.27), transparent 42%),
+        radial-gradient(circle at 88% 85%, rgba(168, 85, 247, 0.26), transparent 50%),
         var(--bg);
       color: var(--text);
       min-height: 100vh;
-      line-height: 1.55;
-      padding: 20px 14px 60px;
+      line-height: 1.62;
+      padding: 66px 14px 86px;
       overflow-x: hidden;
     }
 
-    /* Живой фон с сердечками */
+    /* Живой фон: сердечки + моменты с её лицом в сердечке */
     #heartsBg {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100%;
       pointer-events: none;
       z-index: 0;
       overflow: hidden;
     }
     .bg-heart {
       position: absolute;
-      bottom: -40px;
+      bottom: -45px;
       color: #ff4d8d;
       opacity: 0;
       user-select: none;
       animation: floatUp linear infinite;
-      filter: drop-shadow(0 0 8px rgba(255, 77, 141, 0.45));
+      filter: drop-shadow(0 0 10px rgba(255, 77, 141, 0.55));
+    }
+    .face-heart {
+      position: absolute;
+      bottom: -110px;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #ff3b82, #ffd166, #c084fc);
+      box-shadow: 0 0 22px rgba(255, 59, 130, 0.6);
+      opacity: 0;
+      animation: faceFloat linear infinite;
+    }
+    .face-heart::after {
+      content: "♥";
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #ff3b82;
+      color: #fff;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+    }
+    .face-heart img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
     }
     @keyframes floatUp {
-      0% {
-        transform: translateY(0) translateX(0) scale(0.7) rotate(0deg);
-        opacity: 0;
-      }
+      0% { transform: translateY(0) translateX(0) scale(0.7) rotate(0deg); opacity: 0; }
       12% { opacity: var(--max-op, 0.55); }
-      50% {
-        transform: translateY(-55vh) translateX(var(--drift, 20px)) scale(1) rotate(12deg);
-      }
+      50% { transform: translateY(-55vh) translateX(var(--drift, 24px)) scale(1.08) rotate(16deg); }
       88% { opacity: var(--max-op, 0.55); }
-      100% {
-        transform: translateY(-115vh) translateX(calc(var(--drift, 20px) * -0.6)) scale(1.15) rotate(-10deg);
-        opacity: 0;
-      }
+      100% { transform: translateY(-120vh) translateX(calc(var(--drift, 24px) * -0.6)) scale(1.22) rotate(-14deg); opacity: 0; }
+    }
+    @keyframes faceFloat {
+      0% { transform: translateY(0) translateX(0) scale(0.75) rotate(-8deg); opacity: 0; }
+      15% { opacity: 0.72; }
+      55% { transform: translateY(-58vh) translateX(var(--drift, 32px)) scale(1.04) rotate(8deg); opacity: 0.72; }
+      90% { opacity: 0.55; }
+      100% { transform: translateY(-122vh) translateX(calc(var(--drift, 32px) * -0.5)) scale(0.95) rotate(-6deg); opacity: 0; }
     }
 
-    .wrap {
-      max-width: 760px;
-      margin: 0 auto;
-      position: relative;
-      z-index: 1;
+    /* Вспышка-переход между страницами */
+    .fx-wipe {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1400;
+      background: radial-gradient(circle, rgba(255, 59, 130, 0.28), rgba(8, 7, 14, 0.82));
+      opacity: 0;
+      transform: scale(1.08);
+      transition: opacity 0.28s ease, transform 0.35s ease;
+    }
+    .fx-wipe.show { opacity: 1; transform: scale(1); }
+
+    /* Плеер */
+    .music-bar {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 1600;
+    }
+    .music-btn {
+      padding: 9px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 148, 190, 0.5);
+      background: rgba(15, 12, 26, 0.88);
+      backdrop-filter: blur(12px);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255, 59, 130, 0.28);
+    }
+    .music-btn.playing {
+      background: linear-gradient(135deg, var(--accent), #9d174d);
+      animation: pulseBtn 1.8s ease-in-out infinite;
+    }
+    @keyframes pulseBtn {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 59, 130, 0.55); }
+      50% { box-shadow: 0 0 0 11px rgba(255, 59, 130, 0); }
     }
 
+    .wrap { max-width: 860px; margin: 0 auto; position: relative; z-index: 1; perspective: 1300px; }
+
+    /* Навигация */
+    .nav {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+    .nav::-webkit-scrollbar { display: none; }
+    .nav button {
+      flex: 0 0 auto;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06);
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.22s;
+    }
+    .nav button.active {
+      background: linear-gradient(135deg, var(--accent), #b5179e);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 8px 22px rgba(255, 59, 130, 0.35);
+    }
+
+    /* Экраны */
     .screen {
       display: none;
       background: var(--card);
       border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-radius: 24px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 26px;
       padding: 26px 20px;
-      margin-top: 16px;
-      animation: fadeIn 0.45s ease;
+      transform-origin: center top;
     }
-    .screen.active { display: block; }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    .screen.active {
+      display: block;
+      animation: pageEnter 0.58s cubic-bezier(0.19, 1, 0.22, 1) forwards;
     }
-
-    h1 { font-size: 28px; margin-bottom: 10px; line-height: 1.25; }
-    h2 { font-size: 22px; margin-bottom: 12px; }
-    p { color: var(--muted); margin-bottom: 14px; font-size: 15px; }
-    .highlight { color: var(--accent-2); font-weight: 600; }
+    @keyframes pageEnter {
+      0% { opacity: 0; transform: translateY(30px) rotateX(8deg) scale(0.95); filter: blur(7px); }
+      100% { opacity: 1; transform: translateY(0) rotateX(0deg) scale(1); filter: blur(0); }
+    }
 
     .badge {
       display: inline-block;
-      padding: 6px 12px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(255, 77, 141, 0.16);
-      border: 1px solid rgba(255, 77, 141, 0.35);
-      color: #ffd1e2;
+      background: rgba(255, 59, 130, 0.2);
+      border: 1px solid rgba(255, 59, 130, 0.42);
+      color: #ffd6e6;
       font-size: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 31px; line-height: 1.2; margin-bottom: 10px; }
+    h2 { font-size: 24px; line-height: 1.25; margin-bottom: 10px; }
+    p { color: var(--muted); margin-bottom: 14px; font-size: 15px; }
+    .highlight { color: var(--accent-2); font-weight: 600; }
+
+    /* Отдельная страница для каждого фото */
+    .photo-page-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      align-items: center;
+      margin: 14px 0 18px;
+    }
+    .hero-photo {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 148, 190, 0.42);
+      box-shadow: 0 18px 42px rgba(255, 59, 130, 0.22);
+      cursor: pointer;
+      animation: floatPhoto 4.6s ease-in-out infinite;
+    }
+    @keyframes floatPhoto {
+      0%, 100% { transform: translateY(0px) rotate(-0.6deg); }
+      50% { transform: translateY(-7px) rotate(0.6deg); }
+    }
+    .hero-photo img {
+      width: 100%;
+      max-height: 440px;
+      object-fit: cover;
+      display: block;
+    }
+    .story-panel {
+      background: rgba(11, 9, 20, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+    }
+    .quote-big {
+      font-size: 18px;
+      font-style: italic;
+      color: #ffe3ee;
+      margin-bottom: 12px;
+      border-left: 3px solid var(--accent);
+      padding-left: 12px;
+    }
+    .pager-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
     }
 
     .btn {
@@ -114,376 +260,500 @@
       width: 100%;
       padding: 14px 18px;
       border: none;
-      border-radius: 14px;
-      background: linear-gradient(135deg, var(--accent), #c026d3);
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--accent), #9d174d);
       color: #fff;
-      font-size: 16px;
-      font-weight: 600;
+      font-size: 15.5px;
+      font-weight: 700;
       cursor: pointer;
-      transition: transform 0.15s ease, opacity 0.15s ease;
-      margin-top: 8px;
+      transition: transform 0.18s ease;
+      margin-top: 10px;
+      box-shadow: 0 8px 24px rgba(255, 59, 130, 0.28);
     }
-    .btn:active { transform: scale(0.98); }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: scale(0.97); }
     .btn.secondary {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255,255,255,0.08);
       border: 1px solid var(--border);
+      box-shadow: none;
     }
 
-    /* Прогресс */
-    .steps {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 6px;
-    }
-    .step-dot {
-      height: 5px;
-      flex: 1;
-      border-radius: 99px;
-      background: rgba(255,255,255,0.14);
-      transition: background 0.3s ease;
-    }
-    .step-dot.done { background: var(--accent); }
-
-    /* Галерея */
-    .gallery {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 14px;
-      margin: 16px 0 18px;
-    }
-    .photo-card {
-      background: rgba(15, 15, 24, 0.85);
+    .story-box, .joke-card, .game-block, .quiz-box {
+      background: rgba(11, 9, 20, 0.74);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      overflow: hidden;
-    }
-    .photo-card img {
-      width: 100%;
-      height: 270px;
-      object-fit: cover;
-      display: block;
-    }
-    .photo-card .cap {
-      padding: 12px;
-      font-size: 14px;
-      color: #f0f0f5;
-    }
-
-    /* Загадки */
-    .quiz-box {
-      background: rgba(10, 10, 18, 0.65);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
+      border-radius: 20px;
+      padding: 18px;
       margin-bottom: 14px;
     }
-    .quiz-q { color: #fff; font-weight: 600; margin-bottom: 10px; font-size: 15px; }
-    .opt {
-      display: block;
-      width: 100%;
-      text-align: left;
-      padding: 12px 14px;
-      margin-bottom: 8px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: rgba(255,255,255,0.04);
-      color: #f5f5f7;
-      font-size: 14px;
-      cursor: pointer;
-    }
-    .opt.correct { background: rgba(34, 197, 94, 0.22); border-color: #22c55e; }
-    .opt.wrong { background: rgba(239, 68, 68, 0.22); border-color: #ef4444; }
-    .feedback { font-size: 13px; color: var(--accent-2); min-height: 20px; margin-top: 4px; }
+    .joke-title { color: var(--gold); font-weight: 700; margin-bottom: 6px; font-size: 15px; }
 
-    /* Мини-игра */
-    .game-area {
-      position: relative;
-      height: 300px;
-      background: rgba(10, 10, 18, 0.8);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      overflow: hidden;
-      margin: 14px 0;
-      touch-action: manipulation;
+    /* Лайтбокс */
+    .lightbox {
+      position: fixed; inset: 0;
+      background: rgba(5, 4, 10, 0.93);
+      backdrop-filter: blur(12px);
+      display: none; align-items: center; justify-content: center; flex-direction: column;
+      padding: 20px; z-index: 2500;
     }
-    .heart {
-      position: absolute;
-      font-size: 32px;
-      cursor: pointer;
-      user-select: none;
-      animation: popIn 0.2s ease;
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 95vw; max-height: 72vh; border-radius: 20px; }
+    .lb-quote { margin-top: 14px; max-width: 580px; text-align: center; color: #ffd6e6; font-size: 16px; font-style: italic; }
+    .lb-btn {
+      margin-top: 14px; padding: 10px 20px; border-radius: 12px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.14); color: #fff; font-weight: 700; cursor: pointer;
     }
-    @keyframes popIn {
-      from { transform: scale(0.4); opacity: 0; }
-      to { transform: scale(1); opacity: 1; }
+
+    /* Загадки и игры */
+    .quiz-q { color: #fff; font-weight: 700; margin-bottom: 10px; }
+    .opt {
+      display: block; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 8px;
+      border-radius: 12px; border: 1px solid var(--border); background: rgba(255,255,255,0.04); color: #fff; cursor: pointer;
     }
-    .score-bar {
-      display: flex;
-      justify-content: space-between;
-      font-size: 14px;
-      color: #fff;
-      font-weight: 600;
-      margin-bottom: 8px;
+    .opt.correct { background: rgba(34,197,94,0.24); border-color: #22c55e; }
+    .opt.wrong { background: rgba(239,68,68,0.24); border-color: #ef4444; }
+    .hint { font-size: 13px; color: var(--gold); margin-top: 4px; }
+
+    .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
+    .mem-card {
+      height: 74px; border-radius: 14px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); color: #fff; font-size: 26px; font-weight: 700; cursor: pointer;
+    }
+    .mem-card.open, .mem-card.matched {
+      background: linear-gradient(135deg, rgba(255,59,130,0.38), rgba(168,85,247,0.38)); border-color: var(--accent-2);
+    }
+    .hud { display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+    .arena {
+      position: relative; height: 270px; border-radius: 16px; border: 1px solid var(--border);
+      background: rgba(9, 8, 16, 0.88); overflow: hidden; touch-action: manipulation;
+    }
+    .drop { position: absolute; top: -40px; font-size: 34px; cursor: pointer; user-select: none; animation: fallDrop linear forwards; }
+    @keyframes fallDrop { to { transform: translateY(320px); } }
+    .rush-btn {
+      width: 118px; height: 118px; border-radius: 999px; border: none;
+      background: radial-gradient(circle at 30% 30%, #ff85b3, #ff3b82 65%, #9d174d);
+      color: #fff; font-size: 40px; cursor: pointer; display: block; margin: 12px auto;
+      box-shadow: 0 12px 32px rgba(255, 59, 130, 0.45);
+    }
+    .vibe-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .vibe-chip {
+      padding: 10px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); color: #fff; font-weight: 600; cursor: pointer;
     }
 
     /* Финал */
-    .final-text {
-      font-size: 17px;
-      color: #fff;
-      line-height: 1.7;
-      background: rgba(255, 77, 141, 0.12);
-      border: 1px solid rgba(255, 77, 141, 0.32);
-      border-radius: 18px;
-      padding: 18px;
-      margin: 14px 0 18px;
+    .final-box {
+      background: linear-gradient(145deg, rgba(255,59,130,0.2), rgba(168,85,247,0.16));
+      border: 1px solid rgba(255,148,190,0.42); border-radius: 22px;
+      padding: 22px; font-size: 17px; color: #fff; line-height: 1.75; margin: 14px 0 18px;
     }
-    .final-actions {
-      position: relative;
-      min-height: 110px;
-    }
-    #noBtn {
-      transition: transform 0.18s ease;
-    }
+    .final-actions { position: relative; min-height: 120px; }
+    #noBtn { transition: transform 0.16s ease; }
+
     .confetti {
-      position: fixed;
-      top: -10px;
-      width: 10px;
-      height: 10px;
-      border-radius: 2px;
-      z-index: 999;
-      animation: fall linear forwards;
+      position: fixed; top: -12px; width: 10px; height: 10px; border-radius: 2px;
+      z-index: 3500; animation: confFall linear forwards;
     }
-    @keyframes fall {
-      to { transform: translateY(105vh) rotate(540deg); opacity: 0.9; }
-    }
+    @keyframes confFall { to { transform: translateY(108vh) rotate(680deg); opacity: 0.95; } }
   </style>
 </head>
 <body>
   <div id="heartsBg"></div>
+  <div class="fx-wipe" id="fxWipe"></div>
+
+  <audio id="bgAudio" src="music.mp3" loop preload="auto"></audio>
+  <div class="music-bar">
+    <button class="music-btn" id="musicBtn" onclick="toggleMusic()">♪ Песня: Выкл</button>
+  </div>
 
   <div class="wrap">
-    <div class="steps">
-      <div class="step-dot done" id="d0"></div>
-      <div class="step-dot" id="d1"></div>
-      <div class="step-dot" id="d2"></div>
-      <div class="step-dot" id="d3"></div>
-      <div class="step-dot" id="d4"></div>
-    </div>
+    <div class="nav" id="navBar"></div>
+    <div id="screensRoot"></div>
+  </div>
 
-    <!-- Экран 1: Вступление -->
-    <section class="screen active" id="s0">
-      <div class="badge">Сделано специально для тебя</div>
-      <h1>Привет, Райла</h1>
-      <p>Я сделал для тебя небольшой секретный сайт. Тут есть твои фотки, пара загадок и одна мини-игра — а в самом конце кое-что важное, что я давно хотел сказать.</p>
-      <p>С <span class="highlight">5 декабря</span> ты реально не выходишь у меня из головы. Готова пройти до конца?</p>
-      <button class="btn" onclick="go(1)">Начать</button>
-    </section>
-
-    <!-- Экран 2: Галерея -->
-    <section class="screen" id="s1">
-      <div class="badge">Шаг 1 · Мои любимые кадры</div>
-      <h2>Почему ты такая красивая?</h2>
-      <p>Если честно, у тебя невероятно красивые глаза — в них хочется смотреть бесконечно. Вот несколько кадров, которые мне особенно нравятся:</p>
-      <div class="gallery">
-        <div class="photo-card">
-          <img src="61e61f18-6cb7-4a18-9b2e-0e9fd948d009.jpg" alt="Фото 1" />
-          <div class="cap">Твой взгляд тут — просто отвал всего.</div>
-        </div>
-        <div class="photo-card">
-          <img src="6aaf2042-12f0-429d-8299-f2279c6abbeb.jpg" alt="Фото 2" />
-          <div class="cap">Улыбка, от которой сразу становится тепло.</div>
-        </div>
-        <div class="photo-card">
-          <img src="76e4cc27-aaf1-430d-a0e3-d1266385cb4b.jpg" alt="Фото 3" />
-          <div class="cap">Эти глаза реально невозможно забыть.</div>
-        </div>
-        <div class="photo-card">
-          <img src="8e5a460e-19b7-4ed3-a37b-df1ba26744f1.jpg" alt="Фото 4" />
-          <div class="cap">Самая милая и настоящая.</div>
-        </div>
-        <div class="photo-card">
-          <img src="b100e5b0-8e75-42f3-9207-042471610afe.jpg" alt="Фото 5" />
-          <div class="cap">Просто кадр, который хочется пересматривать.</div>
-        </div>
-        <div class="photo-card">
-          <img src="bb8c7e2f-71ef-41c1-956d-cf1532f92211.jpg" alt="Фото 6" />
-          <div class="cap">Нежность и стиль в одном фото.</div>
-        </div>
-        <div class="photo-card">
-          <img src="d31461d1-0627-4f73-9428-2c57739293f7.jpg" alt="Фото 7" />
-          <div class="cap">Именно такой ты мне нравишься — собой.</div>
-        </div>
-      </div>
-      <button class="btn" onclick="go(2)">Дальше — загадки</button>
-    </section>
-
-    <!-- Экран 3: Загадки -->
-    <section class="screen" id="s2">
-      <div class="badge">Шаг 2 · Загадки</div>
-      <h2>Проверь, угадаешь ли ты</h2>
-      <p>Ответь на 3 простых вопроса, чтобы открыть мини-игру.</p>
-
-      <div class="quiz-box" id="q1">
-        <div class="quiz-q">1. Какая дата для меня стала особенной?</div>
-        <button class="opt" onclick="answer(1, false, this)">1 января</button>
-        <button class="opt" onclick="answer(1, true, this)">5 декабря</button>
-        <button class="opt" onclick="answer(1, false, this)">14 февраля</button>
-        <div class="feedback" id="f1"></div>
-      </div>
-
-      <div class="quiz-box" id="q2">
-        <div class="quiz-q">2. Что меня в тебе цепляет сильнее всего?</div>
-        <button class="opt" onclick="answer(2, false, this)">Просто случайность</button>
-        <button class="opt" onclick="answer(2, true, this)">Твои глаза, улыбка и вайб</button>
-        <button class="opt" onclick="answer(2, false, this)">Ничего</button>
-        <div class="feedback" id="f2"></div>
-      </div>
-
-      <div class="quiz-box" id="q3">
-        <div class="quiz-q">3. Кто самый красивый человек, которого я видел?</div>
-        <button class="opt" onclick="answer(3, true, this)">Райла</button>
-        <button class="opt" onclick="answer(3, false, this)">Кто-то другой</button>
-        <div class="feedback" id="f3"></div>
-      </div>
-
-      <button class="btn" id="quizNext" onclick="go(3)" style="display:none;">Открыть мини-игру</button>
-    </section>
-
-    <!-- Экран 4: Мини-игра -->
-    <section class="screen" id="s3">
-      <div class="badge">Шаг 3 · Мини-игра</div>
-      <h2>Поймай 7 сердечек</h2>
-      <p>Нажимай на сердечки, которые появляются в окне. Соберёшь 7 — откроется финал.</p>
-      <div class="score-bar">
-        <span>Собрано: <span id="score">0</span> / 7</span>
-        <span id="gameStatus">Жми на старт</span>
-      </div>
-      <div class="game-area" id="gameArea"></div>
-      <button class="btn" id="startGameBtn" onclick="startGame()">Начать игру</button>
-      <button class="btn" id="toFinalBtn" onclick="go(4)" style="display:none;">Открыть финал</button>
-    </section>
-
-    <!-- Экран 5: Финал -->
-    <section class="screen" id="s4">
-      <div class="badge">Финал</div>
-      <h1>Райла, я давно хотел сказать...</h1>
-      <div class="final-text">
-        Ты мне очень нравишься. Правда, с самого первого дня, как я тебя увидел, у меня в голове только ты.<br><br>
-        Я безумно рад, что мы познакомились, что я могу общаться с тобой и просто видеть твои глаза и улыбку.<br><br>
-        <strong>Я тебя люблю.</strong> ❤️
-      </div>
-      <p>Ну что, я заслужил улыбку?</p>
-      <div class="final-actions">
-        <button class="btn" onclick="celebrate()">Да, конечно ❤️</button>
-        <button class="btn secondary" id="noBtn" onmouseover="moveNo()" onclick="moveNo()">Неа</button>
-      </div>
-      <p id="finalReply" style="text-align:center; color:#ffd1e2; font-weight:600; margin-top:10px;"></p>
-    </section>
+  <div class="lightbox" id="lightbox" onclick="closeLb(event)">
+    <img id="lbImg" src="" alt="" />
+    <div class="lb-quote" id="lbQuote"></div>
+    <button class="lb-btn" onclick="closeLb()">Закрыть</button>
   </div>
 
   <script>
-    // Генерация живого фона с сердечками
-    (function initBgHearts() {
-      const container = document.getElementById('heartsBg');
-      const symbols = ['❤', '♥', '💗', '💕'];
-      const count = 26;
-      for (let i = 0; i < count; i++) {
-        const el = document.createElement('span');
-        el.className = 'bg-heart';
-        el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-        el.style.left = Math.random() * 100 + 'vw';
-        el.style.fontSize = (14 + Math.random() * 20) + 'px';
-        el.style.setProperty('--max-op', (0.22 + Math.random() * 0.42).toFixed(2));
-        el.style.setProperty('--drift', ((Math.random() - 0.5) * 60).toFixed(0) + 'px');
-        el.style.animationDuration = (7 + Math.random() * 8) + 's';
-        el.style.animationDelay = (-Math.random() * 15) + 's';
-        container.appendChild(el);
+    const photoPages = [
+      {
+        src: '61e61f18-6cb7-4a18-9b2e-0e9fd948d009.jpg',
+        title: 'Кадр 1 · Взгляд, который всё решил',
+        quote: '«В твоих глазах можно потерять счёт времени.»',
+        text: 'С этого кадра хочется начинать любой разговор. В тебе есть редкое спокойствие и глубина — смотришь один раз, а в памяти остаётся надолго.'
+      },
+      {
+        src: '6aaf2042-12f0-429d-8299-f2279c6abbeb.jpg',
+        title: 'Кадр 2 · Тепло без фильтров',
+        quote: '«Одна улыбка — и весь день уже удался.»',
+        text: 'Есть люди, рядом с которыми воздух становится мягче. На этом фото ты именно такая — живая, светлая и невероятно притягательная.'
+      },
+      {
+        src: '76e4cc27-aaf1-430d-a0e3-d1266385cb4b.jpg',
+        title: 'Кадр 3 · Магия деталей',
+        quote: '«Невозможно смотреть мимо, когда это ты.»',
+        text: 'Каждый штрих работает на образ: черты лица, осанка, настроение. Даже если просто пролистать мимо — всё равно вернёшься назад.'
+      },
+      {
+        src: '8e5a460e-19b7-4ed3-a37b-df1ba26744f1.jpg',
+        title: 'Кадр 4 · Настоящая Райла',
+        quote: '«Настоящая, живая, красивая до мурашек.»',
+        text: 'Никакого наигрыша — только естественная красота, от которой не хочется отводить взгляд.'
+      },
+      {
+        src: 'b100e5b0-8e75-42f3-9207-042471610afe.jpg',
+        title: 'Кадр 5 · Режим повтора',
+        quote: '«Этот кадр хочется ставить на повтор.»',
+        text: 'Та самая фотография из разряда «сохранил и улыбаюсь». В ней столько шарма, что слов не хватает.'
+      },
+      {
+        src: 'bb8c7e2f-71ef-41c1-956d-cf1532f92211.jpg',
+        title: 'Кадр 6 · Стиль и нежность',
+        quote: '«Стиль и нежность в одном флаконе.»',
+        text: 'Редкое сочетание: уверенность и хрупкость одновременно. Ты выглядишь так, будто весь кадр собирали вокруг тебя.'
+      },
+      {
+        src: 'd31461d1-0627-4f73-9428-2c57739293f7.jpg',
+        title: 'Кадр 7 · Главный финал галереи',
+        quote: '«Просто будь собой — тебе это идёт больше всего.»',
+        text: 'Седьмая страница — как точка с восклицательным знаком. Спасибо, что ты такая красивая и настоящая.'
       }
+    ];
+
+    // Живой фон: сердечки + моменты с её лицом в сердечке
+    (function buildBg() {
+      const box = document.getElementById('heartsBg');
+      const glyphs = ['❤', '♥', '💗', '💖', '💕'];
+      for (let i = 0; i < 26; i++) {
+        const s = document.createElement('span');
+        s.className = 'bg-heart';
+        s.textContent = glyphs[i % glyphs.length];
+        s.style.left = Math.random() * 100 + 'vw';
+        s.style.fontSize = (14 + Math.random() * 20) + 'px';
+        s.style.setProperty('--max-op', (0.22 + Math.random() * 0.42).toFixed(2));
+        s.style.setProperty('--drift', ((Math.random() - 0.5) * 70).toFixed(0) + 'px');
+        s.style.animationDuration = (6.5 + Math.random() * 8) + 's';
+        s.style.animationDelay = (-Math.random() * 14) + 's';
+        box.appendChild(s);
+      }
+      // Моментами пролетает её лицо в сердечной рамке
+      photoPages.slice(0, 5).forEach((p, i) => {
+        const f = document.createElement('div');
+        f.className = 'face-heart';
+        f.style.left = (10 + i * 19) + 'vw';
+        f.style.setProperty('--drift', ((i % 2 === 0 ? 1 : -1) * 45) + 'px');
+        f.style.animationDuration = (15 + i * 2.5) + 's';
+        f.style.animationDelay = (-i * 4.5) + 's';
+        const img = document.createElement('img');
+        img.src = p.src;
+        img.alt = 'Райла';
+        img.onerror = () => f.remove();
+        f.appendChild(img);
+        box.appendChild(f);
+      });
     })();
 
-    function go(step) {
-      document.querySelectorAll('.screen').forEach((el, i) => {
-        el.classList.toggle('active', i === step);
-      });
-      for (let i = 0; i <= 4; i++) {
-        document.getElementById('d' + i).classList.toggle('done', i <= step);
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+    // Собираем экраны: 0 Старт, 1..7 Отдельные страницы фото, 8 Сказка и шутки, 9 Загадки, 10 4 игры, 11 Финал
+    const root = document.getElementById('screensRoot');
+    const nav = document.getElementById('navBar');
+    const totalScreens = 12;
+
+    const navLabels = [
+      'Старт', 'Фото 1', 'Фото 2', 'Фото 3', 'Фото 4', 'Фото 5', 'Фото 6', 'Фото 7',
+      'Сказка и шутки', 'Загадки', '4 игры', 'Финал'
+    ];
+    navLabels.forEach((label, i) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      if (i === 0) b.classList.add('active');
+      b.onclick = () => go(i);
+      nav.appendChild(b);
+    });
+
+    const parts = [];
+    parts.push(`
+      <section class="screen active" id="s0">
+        <div class="badge">Версия 4.0 · У каждого фото своя страница</div>
+        <h1>Привет, Райла</h1>
+        <p>Я собрал для тебя целый сайт-историю: <span class="highlight">7 отдельных страниц для каждого твоего фото</span>, рассказ о том, какая ты красивая, сказку про нас, смешные моменты, загадки, 4 мини-игры и финал.</p>
+        <p>Всё началось с <span class="highlight">5 декабря</span> — и с тех пор ты у меня в мыслях каждый день.</p>
+        <button class="btn" onclick="go(1)">Открыть первую страницу с фото →</button>
+      </section>
+    `);
+
+    photoPages.forEach((p, idx) => {
+      const screenIndex = idx + 1;
+      const prevTarget = screenIndex - 1;
+      const nextTarget = screenIndex + 1;
+      parts.push(`
+        <section class="screen" id="s${screenIndex}">
+          <div class="badge">Страница фото ${idx + 1} из 7</div>
+          <h2>${p.title}</h2>
+          <div class="photo-page-grid">
+            <div class="hero-photo" onclick="openLb(${idx})">
+              <img src="${p.src}" alt="${p.title}" />
+            </div>
+            <div class="story-panel">
+              <div class="quote-big">${p.quote}</div>
+              <p style="color:#f4f3fa;font-size:16px;">${p.text}</p>
+              <button class="btn secondary" onclick="openLb(${idx})">Открыть на весь экран</button>
+            </div>
+          </div>
+          <div class="pager-row">
+            <button class="btn secondary" onclick="go(${prevTarget})">← Назад</button>
+            <button class="btn" onclick="go(${nextTarget})">${idx === 6 ? 'К сказке и шуткам →' : 'Следующее фото →'}</button>
+          </div>
+        </section>
+      `);
+    });
+
+    parts.push(`
+      <section class="screen" id="s8">
+        <div class="badge">Сказка и смешные моменты</div>
+        <h2>Сказка о городе и одном взгляде</h2>
+        <div class="story-box">
+          <p>Жил-был парень, который думал, что его ничем уже не удивить. Но <span class="highlight">5 декабря</span> он увидел Райлу — и в городе будто выключился весь шум. Остались только её глаза, улыбка и ощущение, что впереди что-то по-настоящему хорошее.</p>
+          <p style="margin-bottom:0;">Сказка вышла короткой, но с лучшим продолжением: каждый раз, когда появляется её взгляд, даже самый сложный день становится легче.</p>
+        </div>
+        <div class="joke-card">
+          <div class="joke-title">Смешной момент 1 · Режим «пересматриваю фото»</div>
+          <p style="margin-bottom:0;">Если я вдруг долго не отвечаю — это не игнор, я просто сверяю, реально ли у тебя такие красивые глаза.</p>
+        </div>
+        <div class="joke-card">
+          <div class="joke-title">Смешной момент 2 · Секретный код</div>
+          <p style="margin-bottom:0;">План был «сделать простую открытку», но в итоге выросли 7 страниц, 4 игры, сказка и салют.</p>
+        </div>
+        <div class="joke-card">
+          <div class="joke-title">Смешной момент 3 · Главный баг</div>
+          <p style="margin-bottom:0;">Неисправимый баг: чем дольше думаю о тебе, тем сильнее хочется написать тебе первым.</p>
+        </div>
+        <button class="btn" onclick="go(9)">Перейти к загадкам →</button>
+      </section>
+    `);
+
+    parts.push(`
+      <section class="screen" id="s9">
+        <div class="badge">Загадки · Счётчик: <span id="qScore">0</span>/3</div>
+        <h2>Проверь свою интуицию</h2>
+        <div class="quiz-box" id="q1">
+          <div class="quiz-q">1. Какая дата запустила весь этот вайб?</div>
+          <button class="opt" onclick="checkQ(1,false,this)">1 сентября</button>
+          <button class="opt" onclick="checkQ(1,true,this)">5 декабря</button>
+          <button class="opt" onclick="checkQ(1,false,this)">31 декабря</button>
+          <div class="hint" id="h1"></div>
+        </div>
+        <div class="quiz-box" id="q2">
+          <div class="quiz-q">2. Что в тебе цепляет с первой секунды?</div>
+          <button class="opt" onclick="checkQ(2,false,this)">Обычный кадр</button>
+          <button class="opt" onclick="checkQ(2,true,this)">Твои глаза и улыбка</button>
+          <button class="opt" onclick="checkQ(2,false,this)">Ничего</button>
+          <div class="hint" id="h2"></div>
+        </div>
+        <div class="quiz-box" id="q3">
+          <div class="quiz-q">3. Кто главный сюжет этого сайта?</div>
+          <button class="opt" onclick="checkQ(3,true,this)">Райла</button>
+          <button class="opt" onclick="checkQ(3,false,this)">Случайный прохожий</button>
+          <div class="hint" id="h3"></div>
+        </div>
+        <button class="btn" onclick="go(10)">Открыть 4 мини-игры →</button>
+      </section>
+    `);
+
+    parts.push(`
+      <section class="screen" id="s10">
+        <div class="badge">Аркада · 4 мини-игры</div>
+        <div class="game-block">
+          <h2>Игра 1: Найди пары</h2>
+          <div class="memory-grid" id="memGrid"></div>
+        </div>
+        <div class="game-block">
+          <h2>Игра 2: Ловец сердец (15 сек)</h2>
+          <div class="hud"><span>Очки: <span id="arcadeScore">0</span></span><span>Время: <span id="arcadeTime">15</span>с</span></div>
+          <div class="arena" id="arena"></div>
+          <button class="btn" onclick="startArcade()">Запустить таймер</button>
+        </div>
+        <div class="game-block">
+          <h2>Игра 3: Турбо-сердце (7 сек)</h2>
+          <div class="hud"><span>Нажатий: <span id="rushScore">0</span></span><span>Таймер: <span id="rushTime">7</span>с</span></div>
+          <button class="rush-btn" onclick="tapRush()">❤️</button>
+          <button class="btn secondary" onclick="startRush()">Старт раунда</button>
+        </div>
+        <div class="game-block">
+          <h2>Игра 4: Угадай вайб</h2>
+          <div class="vibe-row">
+            <button class="vibe-chip" onclick="pickVibe('Улыбаюсь до ушей 😄')">😄 Улыбаюсь</button>
+            <button class="vibe-chip" onclick="pickVibe('В шоке от сайта 🤯')">🤯 В шоке</button>
+            <button class="vibe-chip" onclick="pickVibe('Смущаюсь, но приятно 🥰')">🥰 Смущаюсь</button>
+          </div>
+          <p id="vibeOut" class="hint" style="margin-top:10px;"></p>
+        </div>
+        <button class="btn" onclick="go(11)">Открыть финал →</button>
+      </section>
+    `);
+
+    parts.push(`
+      <section class="screen" id="s11">
+        <div class="badge">Финал</div>
+        <h1>Райла, давно хотел сказать...</h1>
+        <div class="final-box">
+          А ещё ты мне нравишься — и я тебя люблю.<br><br>
+          Правда, давно хотел это сказать. Я безумно рад, что мы познакомились, что могу видеть твои глаза и просто чувствовать этот вайб. Ты особенная. ❤️
+        </div>
+        <div class="final-actions">
+          <button class="btn" onclick="boom()">Обнимаю крепко ❤️</button>
+          <button class="btn secondary" id="noBtn" onmouseover="dodge()" onclick="dodge()">Мимо</button>
+        </div>
+        <p id="finalMsg" style="text-align:center;color:#ffd6e6;font-weight:700;margin-top:8px;"></p>
+      </section>
+    `);
+
+    root.innerHTML = parts.join('');
+
+    // Навигация с анимацией перехода
+    function go(i) {
+      if (i < 0 || i >= totalScreens) return;
+      const wipe = document.getElementById('fxWipe');
+      wipe.classList.add('show');
+      setTimeout(() => {
+        document.querySelectorAll('.screen').forEach((el, idx) => el.classList.toggle('active', idx === i));
+        document.querySelectorAll('#navBar button').forEach((el, idx) => el.classList.toggle('active', idx === i));
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        wipe.classList.remove('show');
+      }, 170);
     }
 
-    const solved = { 1: false, 2: false, 3: false };
-    function answer(num, isCorrect, btn) {
-      const box = document.getElementById('q' + num);
-      box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
-      const fb = document.getElementById('f' + num);
-      if (isCorrect) {
-        btn.classList.add('correct');
-        fb.textContent = 'В точку!';
-        solved[num] = true;
-      } else {
-        btn.classList.add('wrong');
-        fb.textContent = 'Попробуй ещё раз)';
-      }
-      if (solved[1] && solved[2] && solved[3]) {
-        document.getElementById('quizNext').style.display = 'inline-flex';
-      }
-    }
-
-    let score = 0;
-    let gameTimer = null;
-    function startGame() {
-      score = 0;
-      document.getElementById('score').textContent = score;
-      document.getElementById('gameStatus').textContent = 'Лови!';
-      document.getElementById('startGameBtn').style.display = 'none';
-      document.getElementById('toFinalBtn').style.display = 'none';
-      spawnHeart();
-    }
-
-    function spawnHeart() {
-      const area = document.getElementById('gameArea');
-      area.innerHTML = '';
-      if (score >= 7) {
-        document.getElementById('gameStatus').textContent = 'Готово!';
-        document.getElementById('toFinalBtn').style.display = 'inline-flex';
-        return;
-      }
-      const h = document.createElement('div');
-      h.className = 'heart';
-      h.textContent = '❤️';
-      const maxX = Math.max(20, area.clientWidth - 48);
-      const maxY = Math.max(20, area.clientHeight - 48);
-      h.style.left = Math.floor(Math.random() * maxX) + 'px';
-      h.style.top = Math.floor(Math.random() * maxY) + 'px';
-      h.onclick = () => {
-        score++;
-        document.getElementById('score').textContent = score;
-        clearTimeout(gameTimer);
-        spawnHeart();
+    // Музыка
+    const audioEl = document.getElementById('bgAudio');
+    const musicBtn = document.getElementById('musicBtn');
+    let audioCtx = null, fallbackTimer = null, isPlaying = false;
+    function startFallbackMelody() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      audioCtx = new Ctx();
+      const notes = [261.63, 329.63, 392.0, 493.88, 392.0, 329.63];
+      let idx = 0;
+      const playNote = () => {
+        if (!isPlaying || !audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = notes[idx % notes.length];
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.035, audioCtx.currentTime + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 1.1);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 1.15); idx++;
       };
-      area.appendChild(h);
-      gameTimer = setTimeout(spawnHeart, 1300);
+      playNote(); fallbackTimer = setInterval(playNote, 950);
+    }
+    function stopFallbackMelody() { clearInterval(fallbackTimer); if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; } }
+    function toggleMusic() {
+      if (!isPlaying) {
+        isPlaying = true; musicBtn.classList.add('playing'); musicBtn.textContent = '♪ Песня: Вкл';
+        audioEl.play().catch(() => startFallbackMelody());
+      } else {
+        isPlaying = false; musicBtn.classList.remove('playing'); musicBtn.textContent = '♪ Песня: Выкл';
+        audioEl.pause(); stopFallbackMelody();
+      }
     }
 
-    function moveNo() {
-      const btn = document.getElementById('noBtn');
-      const x = (Math.random() - 0.5) * 180;
-      const y = (Math.random() - 0.5) * 60;
-      btn.style.transform = `translate(${x}px, ${y}px)`;
+    // Лайтбокс
+    function openLb(idx) {
+      document.getElementById('lbImg').src = photoPages[idx].src;
+      document.getElementById('lbQuote').textContent = photoPages[idx].quote;
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLb(e) {
+      if (!e || e.target.id === 'lightbox' || e.target.tagName === 'BUTTON') {
+        document.getElementById('lightbox').classList.remove('open');
+      }
     }
 
-    function celebrate() {
-      document.getElementById('finalReply').textContent = 'Тогда я самый счастливый человек сегодня ❤️';
-      const colors = ['#ff4d8d', '#ff85b3', '#c026d3', '#ffd166', '#ffffff'];
-      for (let i = 0; i < 65; i++) {
-        const c = document.createElement('div');
-        c.className = 'confetti';
-        c.style.left = Math.random() * 100 + 'vw';
-        c.style.background = colors[Math.floor(Math.random() * colors.length)];
-        c.style.animationDuration = (2.2 + Math.random() * 2.2) + 's';
-        c.style.animationDelay = (Math.random() * 0.4) + 's';
-        document.body.appendChild(c);
-        setTimeout(() => c.remove(), 5000);
+    // Загадки
+    const qDone = {};
+    function checkQ(n, ok, btn) {
+      const box = document.getElementById('q' + n);
+      box.querySelectorAll('.opt').forEach(b => b.classList.remove('correct', 'wrong'));
+      const h = document.getElementById('h' + n);
+      if (ok) { btn.classList.add('correct'); h.textContent = 'Красиво, угадала!'; qDone[n] = true; }
+      else { btn.classList.add('wrong'); h.textContent = 'Подсказка: ответ максимально очевидный 😉'; }
+      document.getElementById('qScore').textContent = Object.keys(qDone).length;
+    }
+
+    // Игра 1: Memory
+    const memSymbols = ['❤️', '✨', '🌙', '💎', '❤️', '✨', '🌙', '💎'].sort(() => Math.random() - 0.5);
+    const memGrid = document.getElementById('memGrid');
+    let first = null, lock = false;
+    memSymbols.forEach(sym => {
+      const b = document.createElement('button');
+      b.className = 'mem-card'; b.textContent = '?';
+      b.onclick = () => {
+        if (lock || b.classList.contains('open') || b.classList.contains('matched')) return;
+        b.textContent = sym; b.classList.add('open');
+        if (!first) { first = { b, sym }; return; }
+        if (first.sym === sym) { first.b.classList.add('matched'); b.classList.add('matched'); first = null; }
+        else {
+          lock = true; const prev = first.b;
+          setTimeout(() => { prev.textContent = '?'; b.textContent = '?'; prev.classList.remove('open'); b.classList.remove('open'); first = null; lock = false; }, 550);
+        }
+      };
+      memGrid.appendChild(b);
+    });
+
+    // Игра 2: Аркада
+    let arcScore = 0, arcTime = 15, arcLoop = null, spawnLoop = null;
+    function startArcade() {
+      clearInterval(arcLoop); clearInterval(spawnLoop);
+      arcScore = 0; arcTime = 15;
+      document.getElementById('arcadeScore').textContent = arcScore;
+      document.getElementById('arcadeTime').textContent = arcTime;
+      const arena = document.getElementById('arena'); arena.innerHTML = '';
+      arcLoop = setInterval(() => {
+        arcTime--; document.getElementById('arcadeTime').textContent = arcTime;
+        if (arcTime <= 0) {
+          clearInterval(arcLoop); clearInterval(spawnLoop);
+          arena.innerHTML = `<div style="display:flex;height:100%;align-items:center;justify-content:center;font-size:20px;font-weight:700;">Финиш! Очков: ${arcScore}</div>`;
+        }
+      }, 1000);
+      spawnLoop = setInterval(() => {
+        const d = document.createElement('div'); d.className = 'drop';
+        const isGold = Math.random() < 0.25;
+        const isBomb = !isGold && Math.random() < 0.22;
+        d.textContent = isBomb ? '💣' : (isGold ? '💛' : '❤️');
+        d.style.left = Math.random() * (arena.clientWidth - 42) + 'px';
+        d.style.animationDuration = (1.6 + Math.random() * 1.1).toFixed(2) + 's';
+        d.onclick = () => { arcScore += isBomb ? -2 : (isGold ? 2 : 1); document.getElementById('arcadeScore').textContent = arcScore; d.remove(); };
+        arena.appendChild(d); setTimeout(() => d.remove(), 2900);
+      }, 480);
+    }
+
+    // Игра 3: Турбо-сердце
+    let rushScore = 0, rushTime = 7, rushActive = false, rushTimer = null;
+    function startRush() {
+      clearInterval(rushTimer); rushScore = 0; rushTime = 7; rushActive = true;
+      document.getElementById('rushScore').textContent = rushScore; document.getElementById('rushTime').textContent = rushTime;
+      rushTimer = setInterval(() => { rushTime--; document.getElementById('rushTime').textContent = rushTime; if (rushTime <= 0) { clearInterval(rushTimer); rushActive = false; } }, 1000);
+    }
+    function tapRush() { if (!rushActive) startRush(); rushScore++; document.getElementById('rushScore').textContent = rushScore; }
+
+    // Игра 4: Вайб
+    function pickVibe(text) { document.getElementById('vibeOut').textContent = 'Записал: ' + text; }
+
+    // Финал
+    function dodge() {
+      const b = document.getElementById('noBtn');
+      b.style.transform = `translate(${(Math.random()-0.5)*200}px, ${(Math.random()-0.5)*70}px)`;
+    }
+    function boom() {
+      document.getElementById('finalMsg').textContent = 'Я рад, что мы познакомились. Ты лучшая ❤️';
+      const cols = ['#ff3b82', '#ff94be', '#ffd166', '#c084fc', '#fff'];
+      for (let i = 0; i < 95; i++) {
+        const c = document.createElement('div'); c.className = 'confetti';
+        c.style.left = Math.random() * 100 + 'vw'; c.style.background = cols[i % cols.length];
+        c.style.animationDuration = (2 + Math.random() * 2.2) + 's';
+        document.body.appendChild(c); setTimeout(() => c.remove(), 4500);
       }
     }
   </script>
